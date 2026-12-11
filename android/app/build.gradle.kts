@@ -32,7 +32,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Debug builds show a "Skip sign-in (dev only)" button that uses Supabase anonymous
+            // sign-in, so the app can be used on an emulator without Google. Never in release.
+            buildConfigField("boolean", "DEV_SKIP_SIGN_IN", "true")
+        }
         release {
+            buildConfigField("boolean", "DEV_SKIP_SIGN_IN", "false")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
