@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
 import app.whiskyjournal.AppContainer
+import app.whiskyjournal.BuildConfig
 import app.whiskyjournal.data.AuthRepository
 import kotlinx.coroutines.launch
 
@@ -109,6 +110,23 @@ fun SignInScreen(auth: AuthRepository) {
                 }
             },
         ) { Text("Email me a sign-in link") }
+
+        if (BuildConfig.DEV_SKIP_SIGN_IN) {
+            Spacer(Modifier.height(32.dp))
+            TextButton(
+                enabled = !busy,
+                onClick = {
+                    busy = true; message = null
+                    scope.launch {
+                        runCatching { auth.signInAsDevUser() }.onFailure {
+                            message = "Dev sign-in failed: ${it.message}. Is \"Allow anonymous " +
+                                "sign-ins\" turned on in Supabase → Authentication → Sign In / Providers?"
+                        }
+                        busy = false
+                    }
+                },
+            ) { Text("Skip sign-in (dev only)") }
+        }
 
         message?.let {
             Spacer(Modifier.height(16.dp))

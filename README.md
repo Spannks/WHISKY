@@ -44,6 +44,16 @@ supabase/
 1. Copy `android/local.properties.example` to `android/local.properties` and fill in the three values.
 2. Open the `android/` folder in Android Studio, let Gradle sync, run on a device or emulator with Google Play.
 
+#### Skipping sign-in on an emulator (debug builds only)
+
+If Google sign-in won't work on your emulator, debug builds show a **Skip sign-in (dev only)** button under the
+sign-in options. It signs you in as a throwaway anonymous Supabase user, so everything else (age gate, tastings,
+row-level security) works as normal. One-time setup: Supabase → **Authentication → Sign In / Providers** → turn on
+**Allow anonymous sign-ins**. Release builds never show the button. Turn the setting back off before launch.
+
+Each tap of the button creates a new user, so signing out loses that user's data. Clean up old ones in
+Supabase → Authentication → Users (they're marked *Anonymous*).
+
 Android Studio may offer newer library versions — they're pinned in `android/gradle/libs.versions.toml`.
 
 ## Tests
