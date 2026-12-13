@@ -3,6 +3,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch: # lets you start a build by hand from the Actions tab
 
 jobs:
   database:
@@ -27,6 +28,8 @@ jobs:
 
   android:
     runs-on: ubuntu-latest
+    env:
+      HAS_SECRETS: ${{ secrets.SUPABASE_URL != '' && secrets.SUPABASE_ANON_KEY != '' }}
     defaults:
       run:
         working-directory: android
@@ -39,11 +42,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
+        # Real values come from the repo's Actions secrets (Settings -> Secrets and variables ->
+        # Actions). Without them (e.g. a pull request from a fork) the build still runs, but
+        # the app can't reach Supabase.
         env:
-          SUPABASE_URL: https://example.supabase.co
-          SUPABASE_ANON_KEY: ci-placeholder
-          GOOGLE_WEB_CLIENT_ID: ci-placeholder
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://example.supabase.co' }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || 'ci-placeholder' }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID || 'ci-placeholder' }}
+      - name: Warn if secrets are missing
+        if: ${{ env.HAS_SECRETS != 'true' }}
+        run: echo "::warning::SUPABASE_URL / SUPABASE_ANON_KEY secrets are not set, so this APK can't connect to Supabase."
       - uses: actions/upload-artifact@v4
         with:
           name: whisky-journal-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 30

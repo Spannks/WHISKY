@@ -33,8 +33,9 @@ supabase/
 ### 2. Google sign-in
 
 1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials) create an OAuth consent screen, then two OAuth clients:
-   - **Android** — package `app.whiskyjournal`, plus the SHA-1 of your debug keystore
-     (`keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android`).
+   - **Android** — package `app.whiskyjournal`, plus the SHA-1 of the repo's shared debug key
+     `android/app/debug.keystore`: `75:6A:52:C7:71:BD:81:B6:8B:31:67:BF:49:43:5E:3E:21:34:49:8B`
+     (check with `keytool -list -v -keystore android/app/debug.keystore -alias androiddebugkey -storepass android`).
    - **Web application** — this ID is the one the app and Supabase use.
 2. Supabase → **Auth → Providers → Google** → enable, paste the Web client ID and secret.
    Under *Authorized Client IDs* add the Web client ID.
@@ -53,6 +54,29 @@ row-level security) works as normal. One-time setup: Supabase → **Authenticati
 
 Each tap of the button creates a new user, so signing out loses that user's data. Clean up old ones in
 Supabase → Authentication → Users (they're marked *Anonymous*).
+
+### 4. Build in the cloud instead (no Gradle on your PC)
+
+GitHub Actions builds a debug APK on every push and pull request (workflow `CI`, job `android`).
+
+**One-time: add the secrets.** On GitHub open the repo → **Settings** → **Secrets and variables** → **Actions** →
+**New repository secret**, and add these three (same values as `local.properties`):
+
+| Name | Where to find it |
+| --- | --- |
+| `SUPABASE_URL` | Supabase → Project Settings → API → Project URL |
+| `SUPABASE_ANON_KEY` | Supabase → Project Settings → API → `anon` `public` key |
+| `GOOGLE_WEB_CLIENT_ID` | Google Cloud → Credentials → the *Web application* client ID |
+
+Without them the build still passes, but the app can't connect (the run shows a yellow warning).
+
+**Get the APK:** repo → **Actions** → click the latest green run → scroll to **Artifacts** →
+**whisky-journal-debug-apk**. It downloads as a zip; the `.apk` is inside. Artifacts are kept 30 days. To build
+without pushing anything, open **Actions → CI → Run workflow**.
+
+**Install on your phone:** copy the `.apk` to the phone (or download it there directly), tap it, and allow
+"Install unknown apps" for your browser or file manager when Android asks. Every build is signed with the
+same debug key, so later APKs install over the top and keep your data.
 
 Android Studio may offer newer library versions — they're pinned in `android/gradle/libs.versions.toml`.
 
