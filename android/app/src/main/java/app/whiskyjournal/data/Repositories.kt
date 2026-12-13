@@ -84,6 +84,17 @@ class AuthRepository(private val supabase: SupabaseClient) {
         supabase.auth.signInWith(OTP) { this.email = email.trim() }
     }
 
+    /**
+     * Debug builds only: signs in as a throwaway anonymous Supabase user so the app can be used
+     * on an emulator without Google. The user is a real row in auth.users, so row-level security
+     * and the profile trigger work as normal. Needs "Allow anonymous sign-ins" turned on in the
+     * Supabase dashboard (Authentication → Sign In / Providers).
+     */
+    suspend fun signInAsDevUser() {
+        check(BuildConfig.DEV_SKIP_SIGN_IN) { "Dev sign-in is disabled in this build" }
+        supabase.auth.signInAnonymously()
+    }
+
     suspend fun signOut() = supabase.auth.signOut()
 
     /** Calls the delete-account Edge Function; all user rows cascade from auth.users. */
