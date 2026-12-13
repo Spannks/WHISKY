@@ -10,6 +10,7 @@ android/captures/
 *.aab
 *.jks
 *.keystore
+!android/app/debug.keystore
 
 # Supabase CLI
 supabase/.branches/

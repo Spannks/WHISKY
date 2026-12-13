@@ -31,8 +31,21 @@ android {
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", secret("GOOGLE_WEB_CLIENT_ID"))
     }
 
+    // One shared debug signing key, committed on purpose (debug keys are not secret). Every build,
+    // on any PC or in GitHub Actions, gets the same signature, so a new APK installs over the old
+    // one on a phone and the SHA-1 registered with Google sign-in stays valid. See README.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         debug {
+            signingConfig = signingConfigs.getByName("debug")
             // Debug builds show a "Skip sign-in (dev only)" button that uses Supabase anonymous
             // sign-in, so the app can be used on an emulator without Google. Never in release.
             buildConfigField("boolean", "DEV_SKIP_SIGN_IN", "true")
